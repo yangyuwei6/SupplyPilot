@@ -1,0 +1,32 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: supplypilot_root_dev
+      MYSQL_DATABASE: supply_pilot
+      MYSQL_USER: supplypilot
+      MYSQL_PASSWORD: supplypilot_dev
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:3306:3306"
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+08:00
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/migrations/product.sql:/docker-entrypoint-initdb.d/001-products.sql:ro
+      - ./backend/migrations/warehouse.sql:/docker-entrypoint-initdb.d/002-warehouses.sql:ro
+      - ./backend/migrations/inventory.sql:/docker-entrypoint-initdb.d/003-inventory.sql:ro
+      - ./backend/migrations/sales.sql:/docker-entrypoint-initdb.d/004-sales.sql:ro
+      - ./backend/migrations/procurement.sql:/docker-entrypoint-initdb.d/005-procurement.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mysql_data:

@@ -1,0 +1,3 @@
+
+database:
+  dsn: "supplypilot:supplypilot_dev@tcp(127.0.0.1:3306)/supply_pilot?charset=utf8mb4&parseTime=true&loc=Asia%2FShanghai&timeout=5s&readTimeout=10s&writeTimeout=10s"
